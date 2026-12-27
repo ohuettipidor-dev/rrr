@@ -1,8 +1,8 @@
-// Нейрон 3: Интеллект (бесплатный анонимный эндпоинт, без прокси)
+// Нейрон 3: Интеллект (бесплатный канал Pollinations, без прокси и ключа)
 const conversationHistory = [];
 
 const LLM_ENDPOINT = "https://gen.pollinations.ai/openai";
-const MODEL = "openai-fast"; // Бесплатная модель, поддерживает tool-calling
+const MODEL = "openai-fast";
 
 export async function process(prompt) {
     conversationHistory.push({ role: "user", content: prompt });
@@ -12,7 +12,7 @@ export async function process(prompt) {
 
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 секунд
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
 
         const response = await fetch(LLM_ENDPOINT, {
             method: "POST",
@@ -41,9 +41,8 @@ export async function process(prompt) {
         if (content) {
             conversationHistory.push({ role: "assistant", content: content });
             return content;
-        } else {
-            return "🤔 Что-то пошло не так. Спроси иначе.";
         }
+        return "🤔 Что-то пошло не так. Спроси иначе.";
     } catch (error) {
         console.error("Ошибка нейрона Интеллект:", error);
         return `⚠ Ошибка: ${error.name} — ${error.message}`;
