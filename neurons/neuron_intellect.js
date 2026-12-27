@@ -1,8 +1,8 @@
 // Нейрон 3: Интеллект (бесплатный канал Pollinations, без прокси и ключа)
 const conversationHistory = [];
 
-const LLM_ENDPOINT = "https://gen.pollinations.ai/openai";
-const MODEL = "openai-fast";
+const LLM_ENDPOINT = "https://gen.pollinations.ai/v1/chat/completions";
+const MODEL = "openai/gpt-4o-mini"; // Можно "openai/gpt-5.4-nano", "openai/gpt-oss-20b"
 
 export async function process(prompt) {
     conversationHistory.push({ role: "user", content: prompt });
@@ -12,7 +12,7 @@ export async function process(prompt) {
 
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 секунд
 
         const response = await fetch(LLM_ENDPOINT, {
             method: "POST",
