@@ -1,23 +1,24 @@
-// Нейрон: Писарь (GitHub Writer) — Запоминает токен
+// Нейрон: Писарь (GitHub Writer)
 const TOKEN_STORAGE_KEY = 'github_token_secure';
+const REPO = 'ohuettipidor-dev/rrr';
 
 function getToken() {
-    const cached = sessionStorage.getItem(TOKEN_STORAGE_KEY);
-    if (cached) return cached;
-    const input = prompt("Введите GitHub токен (сохранится до закрытия вкладки):");
-    if (input) {
-        sessionStorage.setItem(TOKEN_STORAGE_KEY, input);
-        return input;
+    let token = localStorage.getItem(TOKEN_STORAGE_KEY) || window.GH_TOKEN;
+    if (token) return token;
+
+    token = prompt("Введите GitHub токен (сохранится в браузере):");
+    if (token) {
+        localStorage.setItem(TOKEN_STORAGE_KEY, token.trim());
+        return token.trim();
     }
     return null;
 }
 
 export async function writeFile(filePath, content, commitMessage = "Авто-обновление от Роя") {
     const token = getToken();
-    if (!token) return "❌ Токен не введён. Операция отменена.";
+    if (!token) return "❌ Токен не введён. Запись отменена.";
 
-    const repo = "ohuettipidor-dev/rrr";
-    const apiUrl = `https://api.github.com/repos/${repo}/contents/${filePath}`;
+    const apiUrl = `https://api.github.com/repos/${REPO}/contents/${filePath}`;
 
     try {
         let sha = null;
@@ -45,7 +46,7 @@ export async function writeFile(filePath, content, commitMessage = "Авто-о�
         });
 
         if (putRes.ok) {
-            return `✅ Файл \`${filePath}\` успешно обновлён в репозитории.`;
+            return `✅ Файл \`${filePath}\` обновлён. Перезагрузи страницу через 1–2 минуты (GitHub Pages пересоберётся).`;
         } else {
             const err = await putRes.json();
             return `❌ Ошибка сохранения: ${err.message}`;
