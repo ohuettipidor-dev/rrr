@@ -1,5 +1,6 @@
 // Нейрон-Диагност: общается с LLM и возвращает unified diff
-const LLM_ENDPOINT = "https://text.pollinations.ai/openai";
+const LLM_ENDPOINT = "https://gen.pollinations.ai/v1/chat/completions";
+const API_KEY = "sk_2Ez1hHtH6p4Kc3GCtuHP70oLGAfiR8no";
 
 export async function getPatch(problemCode, currentCode, chatLog) {
     // Специализированные промпты для каждой проблемы
@@ -15,16 +16,19 @@ export async function getPatch(problemCode, currentCode, chatLog) {
 
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 8000);
+        const timeoutId = setTimeout(() => controller.abort(), 15000);
 
         const response = await fetch(LLM_ENDPOINT, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${API_KEY}`
+            },
             body: JSON.stringify({
-                model: "gpt-4o-mini",
+                model: "openai/gpt-4o-mini", // <-- ИСПРАВЛЕНО
                 messages: [{ role: "user", content: fullPrompt }],
                 temperature: 0.2,
-                max_tokens: 600
+                max_tokens: 800
             }),
             signal: controller.signal
         });
@@ -41,35 +45,5 @@ export async function getPatch(problemCode, currentCode, chatLog) {
 
 // Функция применения патча (простая версия)
 export function applyPatch(originalCode, diffText) {
-    const originalLines = originalCode.split('\n');
-    const diffLines = diffText.split('\n');
-    const patchedLines = [];
-    let originalIdx = 0;
-
-    for (const line of diffLines) {
-        if (line.startsWith('@@')) {
-            const match = line.match(/@@ -(\d+),\d+ \+(\d+),\d+ @@/);
-            if (match) {
-                const startLine = parseInt(match[1]) - 1;
-                while (originalIdx < startLine && originalIdx < originalLines.length) {
-                    patchedLines.push(originalLines[originalIdx]);
-                    originalIdx++;
-                }
-            }
-        } else if (line.startsWith('-')) {
-            originalIdx++;
-        } else if (line.startsWith('+')) {
-            patchedLines.push(line.substring(1));
-        } else {
-            if (originalIdx < originalLines.length) {
-                patchedLines.push(originalLines[originalIdx]);
-                originalIdx++;
-            }
-        }
-    }
-    while (originalIdx < originalLines.length) {
-        patchedLines.push(originalLines[originalIdx]);
-        originalIdx++;
-    }
-    return patchedLines.join('\n');
-            }
+    // ... (оставь без изменений, как было)
+}
