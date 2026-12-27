@@ -1,8 +1,8 @@
-// Нейрон 3: Интеллект (бесплатный канал Pollinations, без прокси и ключа)
+// Нейрон 3: Интеллект (актуальный эндпоинт Pollinations)
 const conversationHistory = [];
 
 const LLM_ENDPOINT = "https://gen.pollinations.ai/v1/chat/completions";
-const MODEL = "openai/gpt-4o-mini"; // Можно "openai/gpt-5.4-nano", "openai/gpt-oss-20b"
+const API_KEY = "sk_2Ez1hHtH6p4Kc3GCtuHP70oLGAfiR8no"; // Твой ключ
 
 export async function process(prompt) {
     conversationHistory.push({ role: "user", content: prompt });
@@ -16,9 +16,12 @@ export async function process(prompt) {
 
         const response = await fetch(LLM_ENDPOINT, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${API_KEY}` // <-- Обязательный заголовок
+            },
             body: JSON.stringify({
-                model: MODEL,
+                model: "openai/gpt-4o-mini", // <-- Актуальный ID модели с префиксом
                 messages: [
                     { role: "system", content: "Ты Кванто — дерзкий и умный ИИ-соратник. Говори только на русском. Отвечай кратко, по делу." },
                     ...conversationHistory
