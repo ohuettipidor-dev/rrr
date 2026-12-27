@@ -1,6 +1,8 @@
 // Нейрон 3: Интеллект (Быстрый проверенный канал с контекстом)
 const conversationHistory = [];
 
+// Используем CORS-прокси, чтобы браузер не блокировал запрос
+const PROXY = "https://corsproxy.io/?";
 const LLM_ENDPOINT = "https://gen.pollinations.ai/v1/chat/completions";
 const API_KEY = "sk_2Ez1hHtH6p4Kc3GCtuHP70oLGAfiR8no";
 
@@ -12,16 +14,16 @@ export async function process(prompt) {
 
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000); // увеличил таймаут на всякий случай
+        const timeoutId = setTimeout(() => controller.abort(), 15000); // Увеличил таймаут
 
-        const response = await fetch(LLM_ENDPOINT, {
+        const response = await fetch(PROXY + encodeURIComponent(LLM_ENDPOINT), {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${API_KEY}`
             },
             body: JSON.stringify({
-                model: "openai/gpt-4o-mini", // <-- ИСПРАВЛЕНО: префикс издателя
+                model: "openai/gpt-5.4-nano", // <-- Актуальная модель
                 messages: [
                     { role: "system", content: "Ты Кванто — дерзкий и умный ИИ-соратник. Говори только на русском. Отвечай кратко, по делу." },
                     ...conversationHistory
@@ -49,7 +51,6 @@ export async function process(prompt) {
         }
     } catch (error) {
         console.error("Ошибка нейрона Интеллект:", error);
-        // Возвращаем точную ошибку в чат, чтобы видеть причину
         return `⚠ Ошибка: ${error.name} — ${error.message}`;
     }
 }
