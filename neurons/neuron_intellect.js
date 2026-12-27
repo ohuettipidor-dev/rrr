@@ -12,7 +12,7 @@ export async function process(prompt) {
 
     try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 5000);
+        const timeoutId = setTimeout(() => controller.abort(), 10000); // увеличил таймаут на всякий случай
 
         const response = await fetch(LLM_ENDPOINT, {
             method: "POST",
@@ -21,19 +21,22 @@ export async function process(prompt) {
                 "Authorization": `Bearer ${API_KEY}`
             },
             body: JSON.stringify({
-                model: "gpt-4o-mini",
+                model: "openai/gpt-4o-mini", // <-- ИСПРАВЛЕНО: префикс издателя
                 messages: [
                     { role: "system", content: "Ты Кванто — дерзкий и умный ИИ-соратник. Говори только на русском. Отвечай кратко, по делу." },
                     ...conversationHistory
                 ],
                 temperature: 0.8,
-                max_tokens: 200
+                max_tokens: 300
             }),
             signal: controller.signal
         });
         clearTimeout(timeoutId);
 
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`HTTP ${response.status}: ${errText}`);
+        }
 
         const data = await response.json();
         const content = data.choices?.[0]?.message?.content;
@@ -45,7 +48,8 @@ export async function process(prompt) {
             return "🤔 Что-то пошло не так. Спроси иначе.";
         }
     } catch (error) {
-        console.error("Ошибка нейрона Интеллект:", error.message);
-        return "⚠ Облачный разум временно перегружен.";
+        console.error("Ошибка нейрона Интеллект:", error);
+        // Возвращаем точную ошибку в чат, чтобы видеть причину
+        return `⚠ Ошибка: ${error.name} — ${error.message}`;
     }
 }
